@@ -1,0 +1,435 @@
+S<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>McAI - Demand Forecasting Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      color: #222;
+    }
+
+    header {
+      background: #DA291C;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.6rem; }
+    header p  { font-size: 0.85rem; opacity: 0.85; }
+
+    .badge {
+      background: #FFC72C;
+      color: #DA291C;
+      font-weight: bold;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-left: auto;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 30px auto;
+      padding: 0 16px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: #DA291C;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #FFC72C;
+      padding-bottom: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: bold;
+      color: #555;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: white;
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qbtn {
+      background: #fff3cd;
+      border: 1px solid #FFC72C;
+      color: #333;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .qbtn:hover { background: #FFC72C; }
+
+    .chat-window {
+      min-height: 280px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .msg.user {
+      background: #DA291C;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg.bot {
+      background: #fff;
+      border: 1px solid #ddd;
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg.bot .label {
+      font-size: 0.7rem;
+      color: #DA291C;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #userInput {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    #userInput:focus { border-color: #DA291C; }
+
+    #sendBtn {
+      background: #DA291C;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    #sendBtn:hover { background: #b71c1c; }
+
+    .info-box {
+      background: #fff8e1;
+      border-left: 4px solid #FFC72C;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🍔 McAI</h1>
+    <p>Demand Forecasting & Customer Analytics Agent</p>
+  </div>
+  <div class="badge">No API Key Needed</div>
+</header>
+
+<div class="container">
+
+  <!-- Info -->
+  <div class="info-box">
+    📚 <strong>College Project:</strong> This AI agent is based on <em>Case Study 2 — McDonald's Demand Forecasting System</em>. It uses rule-based logic to simulate AI-powered decisions for inventory, staffing, promotions, and waste reduction.
+  </div>
+
+  <!-- Context Inputs -->
+  <div class="card">
+    <h2>📍 Set Your Outlet Context</h2>
+    <div class="grid-3">
+      <div>
+        <label>⏰ Time of Day</label>
+        <select id="time">
+          <option value="morning">Morning (6am–11am)</option>
+          <option value="lunch" selected>Lunch (11am–2pm)</option>
+          <option value="afternoon">Afternoon (2pm–5pm)</option>
+          <option value="evening">Evening (5pm–9pm)</option>
+          <option value="night">Night (9pm–12am)</option>
+        </select>
+      </div>
+      <div>
+        <label>🌤️ Weather</label>
+        <select id="weather">
+          <option value="sunny">☀️ Sunny</option>
+          <option value="rainy">🌧️ Rainy</option>
+          <option value="cloudy" selected>⛅ Cloudy</option>
+          <option value="cold">❄️ Cold</option>
+          <option value="hot">🌡️ Hot</option>
+        </select>
+      </div>
+      <div>
+        <label>📅 Day Type</label>
+        <select id="day">
+          <option value="weekday">Weekday</option>
+          <option value="weekend" selected>Weekend</option>
+          <option value="holiday">Holiday</option>
+          <option value="event">Event Day</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Buttons -->
+  <div class="card">
+    <h2>⚡ Quick Questions</h2>
+    <div class="quick-btns">
+      <button class="qbtn" onclick="ask('What items will be in highest demand right now?')">📈 Top Demand Items</button>
+      <button class="qbtn" onclick="ask('How much stock should I prepare?')">📦 Stock Estimate</button>
+      <button class="qbtn" onclick="ask('What should I promote to increase sales?')">🎯 Promotion Advice</button>
+      <button class="qbtn" onclick="ask('How many staff do I need right now?')">👥 Staffing Advice</button>
+      <button class="qbtn" onclick="ask('How can I reduce food waste today?')">♻️ Reduce Waste</button>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="card">
+    <h2>💬 Chat with McAI Agent</h2>
+    <div class="chat-window" id="chatWindow">
+      <div class="msg bot">
+        <div class="label">McAI Agent</div>
+        👋 Hello! I'm McAI, your McDonald's Demand Forecasting Agent. Set your outlet context above and ask me anything about demand, stock, staffing, promotions, or waste reduction!
+      </div>
+    </div>
+    <div class="input-row">
+      <input type="text" id="userInput" placeholder="Type your question here..." onkeydown="if(event.key==='Enter') sendMsg()" />
+      <button id="sendBtn" onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+  // ─── Rule-Based AI Logic ───────────────────────────────────────
+
+  const demandData = {
+    morning:   { high: ["Egg McMuffin", "Hash Browns", "Coffee", "Hotcakes"], low: ["Big Mac", "McFlurry", "Filet-O-Fish"] },
+    lunch:     { high: ["Big Mac", "McChicken", "French Fries", "Coca-Cola"], low: ["Hotcakes", "Coffee", "Hash Browns"] },
+    afternoon: { high: ["French Fries", "McFlurry", "Soft Drinks", "Nuggets"], low: ["Egg McMuffin", "Hotcakes"] },
+    evening:   { high: ["Big Mac", "Filet-O-Fish", "Nuggets", "French Fries"], low: ["Coffee", "Hash Browns"] },
+    night:     { high: ["McChicken", "French Fries", "Soft Drinks", "McFlurry"], low: ["Breakfast items"] },
+  };
+
+  const weatherEffect = {
+    sunny:  "Expect high footfall. Ice cream and cold drinks will sell well. Outdoor seating may be busy.",
+    rainy:  "Footfall may drop 20-30%. Hot drinks and comfort food like Big Mac will be preferred.",
+    cloudy: "Normal footfall expected. Standard demand patterns apply.",
+    cold:   "Hot beverages like coffee and hot chocolate will be in high demand. Soups and warm meals preferred.",
+    hot:    "Cold drinks, McFlurry, and shakes will be very popular. Prepare extra ice and frozen items.",
+  };
+
+  const dayEffect = {
+    weekday: "Moderate footfall. Lunch rush expected 12pm–1pm. Office workers are key customers.",
+    weekend: "High footfall all day. Families with children likely. Combo meals and Happy Meals will sell well.",
+    holiday: "Very high footfall. Prepare 40-50% more stock than usual. All-day demand will be elevated.",
+    event:   "Surge in customers expected. Monitor queues closely and increase staff. Focus on fast items.",
+  };
+
+  const staffing = {
+    morning:   { weekday: 4, weekend: 6, holiday: 8, event: 10 },
+    lunch:     { weekday: 8, weekend: 10, holiday: 12, event: 15 },
+    afternoon: { weekday: 5, weekend: 7, holiday: 9, event: 11 },
+    evening:   { weekday: 7, weekend: 9, holiday: 11, event: 14 },
+    night:     { weekday: 3, weekend: 5, holiday: 6, event: 8 },
+  };
+
+  function getContext() {
+    return {
+      time: document.getElementById('time').value,
+      weather: document.getElementById('weather').value,
+      day: document.getElementById('day').value,
+    };
+  }
+
+  function generateResponse(question) {
+    const { time, weather, day } = getContext();
+    const q = question.toLowerCase();
+    const demand = demandData[time];
+    const staff = staffing[time][day];
+
+    // Demand
+    if (q.includes('demand') || q.includes('sell') || q.includes('popular') || q.includes('highest')) {
+      return `📈 <b>Demand Forecast for ${capitalize(time)} on a ${capitalize(day)}:</b><br><br>
+🔥 <b>High Demand Items:</b> ${demand.high.join(', ')}<br>
+📉 <b>Low Demand Items:</b> ${demand.low.join(', ')}<br><br>
+🌤️ <b>Weather Effect (${capitalize(weather)}):</b> ${weatherEffect[weather]}<br>
+📅 <b>Day Effect:</b> ${dayEffect[day]}`;
+    }
+
+    // Stock
+    if (q.includes('stock') || q.includes('inventory') || q.includes('prepare') || q.includes('how much')) {
+      return `📦 <b>Stock Recommendation for ${capitalize(time)}:</b><br><br>
+Based on ${capitalize(day)} patterns + ${capitalize(weather)} weather:<br><br>
+${demand.high.map(item => `• <b>${item}</b>: Prepare <b>${getStock(item, day)}</b> units`).join('<br>')}<br><br>
+⚠️ Keep buffer stock of 15% extra for high-demand items on ${day === 'holiday' ? 'holidays' : 'busy periods'}.`;
+    }
+
+    // Staffing
+    if (q.includes('staff') || q.includes('employee') || q.includes('worker') || q.includes('duty')) {
+      return `👥 <b>Staffing Recommendation:</b><br><br>
+For <b>${capitalize(time)}</b> on a <b>${capitalize(day)}</b>:<br><br>
+✅ Recommended staff on duty: <b>${staff} members</b><br><br>
+Breakdown:<br>
+• Cashier / Counter: ${Math.ceil(staff * 0.3)}<br>
+• Kitchen / Grill: ${Math.ceil(staff * 0.4)}<br>
+• Delivery / Packing: ${Math.floor(staff * 0.2)}<br>
+• Supervisor: 1<br><br>
+📌 ${dayEffect[day]}`;
+    }
+
+    // Promotion
+    if (q.includes('promot') || q.includes('deal') || q.includes('offer') || q.includes('combo') || q.includes('sales')) {
+      return `🎯 <b>Promotion Suggestions for ${capitalize(time)}:</b><br><br>
+Based on current demand and ${capitalize(weather)} weather:<br><br>
+${getPromo(time, weather, day)}`;
+    }
+
+    // Waste
+    if (q.includes('waste') || q.includes('leftover') || q.includes('unsold') || q.includes('reduce')) {
+      return `♻️ <b>Waste Reduction Tips for ${capitalize(time)}:</b><br><br>
+Items at risk of going unsold: <b>${demand.low.join(', ')}</b><br><br>
+Strategies:<br>
+• Offer discounted combos including low-demand items<br>
+• Prepare 30% less of: ${demand.low.slice(0,2).join(', ')}<br>
+• Use FIFO (First In First Out) method for perishables<br>
+• Run a "Value Deal" promotion on slow items after 3pm<br>
+• Track daily waste data to improve next forecast<br><br>
+🎯 Target: Reduce waste by 20% compared to yesterday.`;
+    }
+
+    // Default
+    return `🤖 I can help you with:<br><br>
+• 📈 <b>Demand Forecasting</b> — ask "What items will be in demand?"<br>
+• 📦 <b>Stock Advice</b> — ask "How much stock should I prepare?"<br>
+• 👥 <b>Staffing</b> — ask "How many staff do I need?"<br>
+• 🎯 <b>Promotions</b> — ask "What should I promote today?"<br>
+• ♻️ <b>Waste Reduction</b> — ask "How can I reduce waste?"<br><br>
+Current context: <b>${capitalize(time)}</b> | <b>${capitalize(weather)}</b> | <b>${capitalize(day)}</b>`;
+  }
+
+  function getStock(item, day) {
+    const base = { weekday: 80, weekend: 130, holiday: 180, event: 200 };
+    const b = base[day];
+    if (item.includes('Fries') || item.includes('Coca') || item.includes('Drink')) return b + 50;
+    if (item.includes('Big Mac') || item.includes('McChicken')) return b + 20;
+    if (item.includes('McFlurry') || item.includes('Coffee')) return b - 10;
+    return b;
+  }
+
+  function getPromo(time, weather, day) {
+    const promos = [];
+    if (time === 'morning') promos.push('☕ <b>Morning Combo Deal</b>: McMuffin + Coffee at 15% off');
+    if (time === 'lunch') promos.push('🍔 <b>Lunch Meal Deal</b>: Any burger + fries + drink at flat price');
+    if (time === 'afternoon') promos.push('🍦 <b>Happy Hour</b>: McFlurry 2-for-1 from 2pm–4pm');
+    if (time === 'evening') promos.push('🌙 <b>Family Dinner Bundle</b>: 4 burgers + 2 large fries + 4 drinks');
+    if (weather === 'hot' || weather === 'sunny') promos.push('🥤 <b>Cool Down Deal</b>: Free upsize on all cold drinks today');
+    if (weather === 'cold' || weather === 'rainy') promos.push('☕ <b>Warm Up Offer</b>: Buy any meal, get hot drink at half price');
+    if (day === 'weekend') promos.push('👨‍👩‍👧 <b>Family Happy Meal</b>: Kids eat free with every adult meal purchased');
+    if (day === 'holiday') promos.push('🎉 <b>Holiday Special</b>: 20% off all combo meals today only');
+    return promos.map(p => `• ${p}`).join('<br>') || '• Run standard value combo deals for today.';
+  }
+
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  // ─── Chat UI Logic ─────────────────────────────────────────────
+
+  function sendMsg() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+    ask(text);
+    input.value = '';
+  }
+
+  function ask(question) {
+    addMessage('user', question);
+    setTimeout(() => {
+      const reply = generateResponse(question);
+      addMessage('bot', reply);
+    }, 400);
+  }
+
+  function addMessage(role, text) {
+    const chat = document.getElementById('chatWindow');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    if (role === 'bot') {
+      div.innerHTML = `<div class="label">McAI Agent</div>${text}`;
+    } else {
+      div.textContent = text;
+    }
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+</script>
+</body>
+</html>
